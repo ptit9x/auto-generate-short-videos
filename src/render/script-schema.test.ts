@@ -94,4 +94,44 @@ describe("LongScriptSchema / parseScript (format: long)", () => {
     delete scene.templateData.filename;
     expect(() => parseScript(bad)).toThrow(/filename/);
   });
+
+  it("terminal: parses with Henry's window defaults and role-based lines", () => {
+    const data = load("sample-script-long.json");
+    const scene = data.scenes.find((s: any) => s.type === "body");
+    scene.templateData = {
+      template: "terminal",
+      lines: [
+        { kind: "cmd", text: "ls" },
+        { spans: [{ text: "ai-tools", role: "dir" }, { text: "notes.txt", role: "file" }] },
+        "plain output",
+      ],
+    };
+    const parsed = parseScript(data) as any;
+    const td = parsed.scenes.find((s: any) => s.templateData.template === "terminal").templateData;
+    expect(td.windowTitle).toBe("richard@coding-for-life:~");
+    expect(td.tabIndicator).toBe("⌥⌘1");
+    expect(td.showCursor).toBe(true);
+    expect(td.lines[0].kind).toBe("cmd");
+    expect(td.lines[0].role).toBe("plain");
+    expect(td.lines[1].spans[0].role).toBe("dir");
+    expect(td.lines[2]).toBe("plain output");
+  });
+
+  it("terminal: rejects an unknown span role and more than 30 lines", () => {
+    const bad = load("sample-script-long.json");
+    const scene = bad.scenes.find((s: any) => s.type === "body");
+    scene.templateData = { template: "terminal", lines: [{ spans: [{ text: "x", role: "neon" }] }] };
+    expect(() => parseScript(bad)).toThrow();
+    const many = load("sample-script-long.json");
+    const s2 = many.scenes.find((s: any) => s.type === "body");
+    s2.templateData = { template: "terminal", lines: Array.from({ length: 31 }, () => "x") };
+    expect(() => parseScript(many)).toThrow();
+  });
+
+  it("terminal: rejected under the SHORT schema (long-only template)", () => {
+    const data = load("sample-script-long.json");
+    const scene = data.scenes.find((s: any) => s.type === "body");
+    scene.templateData = { template: "terminal", lines: ["ls"] };
+    expect(() => ScriptSchema.parse(data)).toThrow();
+  });
 });

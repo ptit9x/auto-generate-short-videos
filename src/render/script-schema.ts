@@ -9,8 +9,9 @@ import { resolveFormat, type VideoFormat } from "./format.js";
 //    tutorial — hook headline ≤90, callout statement ≤160, feature-list
 //    title ≤80 / bullets ≤6 × ≤90 chars, stat-hero value ≤30 / label ≤70 /
 //    context ≤100, comparison label ≤50 / value ≤30, media caption ≤100,
-//    outro ctaTop ≤60 / source ≤80. Plus two long-only templates:
-//    `chapter` (section divider) and `code-demo` (VS Code–style code scene).
+//    outro ctaTop ≤60 / source ≤80. Plus three long-only templates:
+//    `chapter` (section divider), `code-demo` (VS Code–style code scene)
+//    and `terminal` (shell session in a macOS-style terminal window).
 
 const KenBurns = z.enum(["zoom-in", "zoom-out", "pan-left", "pan-right"]);
 
@@ -188,10 +189,55 @@ const CodeDemoData = z.object({
   caption: z.string().max(120).optional(),
 });
 
+/** Semantic roles for terminal text — rendered via the --term-* tokens. */
+const TermRole = z.enum([
+  "plain", "dir", "file", "info", "success", "warn", "error", "highlight", "number",
+]);
+
+const TerminalSpan = z.object({
+  text: z.string().min(1).max(160),
+  role: TermRole.default("plain"),
+});
+
+const TerminalLine = z.object({
+  /** cmd = prompt line (arrow + cwd + command), out = program output, blank = empty spacer line. */
+  kind: z.enum(["cmd", "out", "blank"]).default("out"),
+  /** Directory shown in the prompt for kind:"cmd" (default "~"). */
+  cwd: z.string().max(80).optional(),
+  /** Whole-line role, used when the line has no per-span roles. */
+  role: TermRole.default("plain"),
+  /** Whole-line text (for kind:"cmd" this is the typed command). Ignored when `spans` is set. */
+  text: z.string().max(200).optional(),
+  /** Rich line: spans with semantic roles. A bare string span is plain text. */
+  spans: z.array(z.union([z.string().min(1).max(160), TerminalSpan])).min(1).max(14).optional(),
+});
+
+/**
+ * Terminal — a shell session rendered as Henry's own Mac terminal window:
+ * light macOS title bar (traffic-light dots, session title, tab
+ * indicator), pure-black body, oh-my-zsh-style prompt (segment arrow +
+ * cyan cwd) and role-coloured output lines (dirs, files, info, success,
+ * warnings, errors, highlighted entries, numbers). Lines are structured
+ * data, never one flat string, so the colouring stays semantic.
+ */
+const TerminalData = z.object({
+  template: z.literal("terminal"),
+  /** Optional scene title above the window (same slot as code-demo's). */
+  title: z.string().max(80).optional(),
+  /** Session title in the window's title bar. Defaults to Henry's real terminal title. */
+  windowTitle: z.string().min(1).max(80).default("richard@coding-for-life:~"),
+  /** Muted tab indicator at the title bar's right edge (macOS tab shortcut hint). */
+  tabIndicator: z.string().max(12).default("⌥⌘1"),
+  lines: z.array(z.union([z.string().max(200), TerminalLine])).min(1).max(30),
+  /** Append a trailing prompt line with a block cursor (default true). */
+  showCursor: z.boolean().default(true),
+  caption: z.string().max(120).optional(),
+});
+
 export const LongTemplateData = z.discriminatedUnion("template", [
   longT.hook, longT.comparison, longT.statHero, longT.featureList,
   longT.callout, longT.mediaStrip, longT.outro,
-  ChapterData, CodeDemoData,
+  ChapterData, CodeDemoData, TerminalData,
 ]);
 
 export type TemplateDataType =

@@ -363,3 +363,86 @@ describe("composeHtml — long format (16:9)", () => {
     expect(html).toContain('data-height="1920"');
   });
 });
+
+describe("composeHtml — terminal template (long only)", () => {
+  const composeTerminal = (templateData: Record<string, unknown>) => {
+    const data = JSON.parse(readFileSync("tests/fixtures/sample-script-long.json", "utf8"));
+    const scene = data.scenes.find((s: any) => s.type === "body");
+    scene.templateData = templateData;
+    const script = parseScript(data);
+    const html = composeHtml({
+      script,
+      sceneAudio: script.scenes.map((s) => ({ id: s.id, durationSec: 20 })),
+      gapSec: 0.3,
+      bgImageRelPath: null,
+      audioRelPath: "voice.mp3",
+    });
+    return html.split(`id="scene-${scene.id}"`)[1].split('id="scene-')[0];
+  };
+
+  it("renders Henry's Mac terminal window: light title bar, dots, default title + tab indicator", () => {
+    const part = composeTerminal({
+      template: "terminal",
+      lines: [{ kind: "cmd", text: "ls" }],
+    });
+    expect(part).toContain('data-layout="terminal"');
+    expect(part).toContain('class="term-window"');
+    expect(part).toContain('class="term-dot red"');
+    expect(part).toContain('class="term-dot yellow"');
+    expect(part).toContain('class="term-dot green"');
+    expect(part).toContain('class="term-window-title">richard@coding-for-life:~<');
+    expect(part).toContain('class="term-tab-indicator">⌥⌘1<');
+  });
+
+  it("renders the oh-my-zsh prompt (segment, arrow, cyan cwd) and role-coloured spans", () => {
+    const part = composeTerminal({
+      template: "terminal",
+      lines: [
+        { kind: "cmd", cwd: "~", text: "ls" },
+        { spans: [
+          { text: "ai-tools", role: "dir" },
+          { text: "  gcp-sa-key.json", role: "file" },
+          { text: "  DaVinci Resolve Media", role: "highlight" },
+        ] },
+        { kind: "out", spans: [{ text: "Markdown: " }, { text: "65057", role: "number" }, { text: " chars" }] },
+        { kind: "out", role: "success", text: "Indexed 744 chunks from 20 pages" },
+      ],
+    });
+    expect(part).toContain('class="term-prompt-seg"');
+    expect(part).toContain('class="term-arrow">➜<');
+    expect(part).toContain('class="term-cwd">~<');
+    expect(part).toContain('class="term-cmd">ls<');
+    expect(part).toContain('class="term-span role-dir">ai-tools<');
+    expect(part).toContain('class="term-span role-file">  gcp-sa-key.json<');
+    expect(part).toContain('class="term-span role-highlight">  DaVinci Resolve Media<');
+    expect(part).toContain('class="term-span role-number">65057<');
+    expect(part).toContain('class="term-line role-success">Indexed 744 chunks from 20 pages<');
+    // Trailing prompt line carries the block cursor and reuses the last cwd
+    expect(part).toContain('class="term-cursor"');
+  });
+
+  it("escapes line text and honours showCursor=false + custom window title", () => {
+    const part = composeTerminal({
+      template: "terminal",
+      windowTitle: "richard@coding-for-life:~/workspace",
+      showCursor: false,
+      lines: ["plain <script> line"],
+    });
+    expect(part).toContain("plain &lt;script&gt; line");
+    expect(part).not.toContain("plain <script> line");
+    expect(part).not.toContain('class="term-cursor"');
+    expect(part).toContain('class="term-window-title">richard@coding-for-life:~/workspace<');
+  });
+
+  it("terminal colours are centralized in --term-* tokens with a pure-black body", () => {
+    const css = readFileSync("src/render/templates/styles.long.css", "utf8");
+    const block = css.slice(css.indexOf(".format-long .term-window {"), css.indexOf("/* Title bar"));
+    expect(block).toContain("--term-bg: #000000");
+    expect(block).toContain("--term-dir: #6ee7e7");
+    expect(block).toContain("--term-highlight-bg: #a98f00");
+    expect(block).toContain("--term-cursor: #c7c7c7");
+    // The forbidden legacy accents never come back anywhere in the file
+    expect(css).not.toContain("#22d3ee");
+    expect(css).not.toContain("#a855f7");
+  });
+});

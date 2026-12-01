@@ -244,3 +244,131 @@ body.format-long { width: 1920px; height: 1080px; }
   font-size: 30px; font-weight: 500; color: #8b949e;
   margin-top: 24px; text-align: center; max-width: 1500px; line-height: 1.35;
 }
+
+/* ── TERMINAL (long only) — Henry's Mac terminal window ──────
+   Replica of Henry's real terminal (screenshots 2026-12-01):
+   light macOS title bar, pure-black body, oh-my-zsh prompt.
+   ALL terminal colours live in the --term-* tokens on
+   .term-window below — restyling the terminal (e.g. adopting a
+   different prompt theme) is a token-only change; no selector
+   outside this block hard-codes a terminal colour. The cyan/blue
+   tokens are Henry's own prompt identity and stay INSIDE the
+   window; the scene around it keeps the channel palette. */
+.format-long .layout-terminal {
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 96px 90px 84px;
+}
+.format-long .term-scene-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 44px; font-weight: 800; color: #e6edf3;
+  margin-bottom: 26px; text-align: center; max-width: 1560px;
+}
+.format-long .term-scene-caption {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 30px; font-weight: 500; color: #8b949e;
+  margin-top: 24px; text-align: center; max-width: 1500px; line-height: 1.35;
+}
+.format-long .term-window {
+  --term-bg: #000000;            /* body — pure black, like the real terminal */
+  --term-fg: #e8e8e8;            /* typed command / primary text */
+  --term-file: #c9d1d9;          /* regular files / plain output */
+  --term-dim: #8b949e;           /* info & login lines */
+  --term-dir: #6ee7e7;           /* directories + prompt path (bold) */
+  --term-accent: #95bffa;        /* numbers + prompt segment triangle */
+  --term-arrow: #8df77a;         /* prompt arrow */
+  --term-success: #7ee787;       /* success lines (channel accent) */
+  --term-warn: #e3b341;          /* warnings */
+  --term-error: #f85149;         /* errors */
+  --term-highlight-bg: #a98f00;  /* highlighted entry (olive-yellow) */
+  --term-highlight-fg: #000000;
+  --term-cursor: #c7c7c7;        /* block cursor */
+  --term-bar-bg: linear-gradient(180deg, #ffffff 0%, #ececec 100%);
+  --term-bar-fg: #595959;        /* title-bar text */
+  --term-bar-dim: #8a8a8a;       /* tab indicator */
+  --term-dot-red: #ff5f57;
+  --term-dot-yellow: #febc2e;
+  --term-dot-green: #28c840;
+  width: 100%; max-width: 1680px;
+  background: var(--term-bg);
+  border: 1px solid #30363d; border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 4px 18px rgba(0, 0, 0, 0.5);
+  font-family: 'JetBrains Mono', monospace;
+  text-align: left;
+}
+/* Title bar — macOS light appearance */
+.format-long .term-titlebar {
+  display: flex; align-items: center; gap: 20px;
+  background: var(--term-bar-bg);
+  padding: 13px 22px;
+}
+.format-long .term-dots { display: flex; gap: 12px; flex-shrink: 0; }
+.format-long .term-dot {
+  width: 26px; height: 26px; border-radius: 50%;
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.25);
+}
+.format-long .term-dot.red { background: var(--term-dot-red); }
+.format-long .term-dot.yellow { background: var(--term-dot-yellow); }
+.format-long .term-dot.green { background: var(--term-dot-green); }
+.format-long .term-window-title {
+  font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  font-size: 29px; font-weight: 600; color: var(--term-bar-fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.format-long .term-tab-indicator {
+  margin-left: auto; flex-shrink: 0;
+  font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  font-size: 24px; font-weight: 600; color: var(--term-bar-dim);
+}
+/* Body — black, roomy padding like the real thing */
+.format-long .term-body { padding: 26px 34px 32px; overflow: hidden; }
+.format-long .term-line {
+  font-size: 26px; line-height: 1.5; min-height: 1.5em;
+  color: var(--term-file); white-space: pre; padding-right: 8px;
+}
+.format-long .term-line--cmd { color: var(--term-fg); }
+/* Prompt: blue segment triangle + green arrow + cyan cwd */
+.format-long .term-prompt { display: inline-flex; align-items: center; gap: 7px; }
+.format-long .term-prompt-seg {
+  width: 13px; height: 21px; flex-shrink: 0;
+  background: var(--term-accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.format-long .term-arrow { color: var(--term-arrow); font-weight: 700; }
+.format-long .term-cwd { color: var(--term-dir); font-weight: 700; }
+.format-long .term-cursor {
+  display: inline-block; width: 0.58em; height: 1.1em;
+  background: var(--term-cursor); vertical-align: text-bottom;
+}
+/* Semantic roles — spans and whole lines share the same classes */
+.format-long .term-window .role-dir { color: var(--term-dir); font-weight: 700; }
+.format-long .term-window .role-file { color: var(--term-file); }
+.format-long .term-window .role-info { color: var(--term-dim); }
+.format-long .term-window .role-success { color: var(--term-success); font-weight: 600; }
+.format-long .term-window .role-warn { color: var(--term-warn); }
+.format-long .term-window .role-error { color: var(--term-error); }
+.format-long .term-window .role-number { color: var(--term-accent); font-weight: 600; }
+.format-long .term-window .role-highlight {
+  background: var(--term-highlight-bg); color: var(--term-highlight-fg);
+  padding: 0 6px; border-radius: 2px;
+}
+/* Density tiers — shrink type so long sessions fit the stage */
+.format-long .term-window--medium .term-line { font-size: 23px; line-height: 1.45; }
+.format-long .term-window--dense .term-line { font-size: 19px; line-height: 1.3; min-height: 1.3em; }
+.format-long .term-window--dense .term-body { padding: 16px 28px 20px; }
+.format-long .term-window--dense .term-titlebar { padding: 9px 20px; }
+.format-long .term-window--dense .term-dot { width: 20px; height: 20px; }
+.format-long .term-window--dense .term-window-title { font-size: 24px; }
+/* Dense terminal pins to the top like dense code-demo (shell-header clearance) */
+.format-long .layout-terminal--dense {
+  justify-content: flex-start;
+  padding: 116px 90px 32px;
+}
+.format-long .layout-terminal--dense .term-scene-title {
+  font-size: 32px; line-height: 1.15; margin-bottom: 10px;
+}
+.format-long .layout-terminal--dense .term-scene-caption {
+  font-size: 24px; line-height: 1.3; margin-top: 10px;
+}

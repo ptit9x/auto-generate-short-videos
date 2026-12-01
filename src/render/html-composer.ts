@@ -188,6 +188,10 @@ function renderScene(
       inner = renderCodeDemoInner(td);
       layoutName = "code-demo";
       break;
+    case "terminal":
+      inner = renderTerminalInner(td);
+      layoutName = "terminal";
+      break;
     default: {
       const _never: never = td;
       throw new Error(`Unknown template: ${(_never as any).template}`);
@@ -486,6 +490,72 @@ function renderCodeDemoInner(td: Extract<TemplateDataType, { template: "code-dem
   </div>
   ${td.caption ? `<div class="code-demo-caption">${escapeHtml(td.caption)}</div>` : ""}
 </div>`.trim();
+}
+
+// ── TERMINAL SCENE (long only) ─────────────────────────────────────────────
+type TermData = Extract<TemplateDataType, { template: "terminal" }>;
+type TermLine = TermData["lines"][number];
+type TermLineObj = Exclude<TermLine, string>;
+type TermSpan = NonNullable<TermLineObj["spans"]>[number];
+
+/**
+ * Terminal rendered as Henry's own Mac terminal window: light title bar
+ * with full-colour traffic-light dots, the session title in dark
+ * semibold sans and a muted tab indicator; pure-black body; prompt =
+ * blue segment triangle + green arrow + cyan cwd, then the command in
+ * near-white. Output lines are coloured by semantic role (see the
+ * --term-* tokens in styles.long.css), never flat white. Density tiers
+ * mirror code-demo: default ≤12 lines, --medium ≤20, --dense >20.
+ */
+function renderTerminalInner(td: TermData): string {
+  const density = td.lines.length > 20 ? " term-window--dense" : td.lines.length > 12 ? " term-window--medium" : "";
+  const layoutDensity = td.lines.length > 20 ? " layout-terminal--dense" : "";
+
+  let lastCwd = "~";
+  const lines = td.lines.map((raw) => {
+    const line: TermLineObj = typeof raw === "string" ? { kind: "out", role: "plain", text: raw } : raw;
+    if (line.kind === "blank") return `<div class="term-line term-line--blank">&nbsp;</div>`;
+    if (line.kind === "cmd") {
+      lastCwd = line.cwd ?? lastCwd;
+      return `<div class="term-line term-line--cmd">${renderTermPrompt(lastCwd)}<span class="term-cmd">${renderTermLineContent(line)}</span></div>`;
+    }
+    return `<div class="term-line role-${line.role}">${renderTermLineContent(line)}</div>`;
+  }).join("\n      ");
+
+  const cursorLine = td.showCursor
+    ? `\n      <div class="term-line term-line--cmd">${renderTermPrompt(lastCwd)}<span class="term-cursor"></span></div>`
+    : "";
+
+  return `
+<div class="layout-terminal${layoutDensity}">
+  ${td.title ? `<div class="term-scene-title">${escapeHtml(td.title)}</div>` : ""}
+  <div class="term-window${density}" data-lines="${td.lines.length}">
+    <div class="term-titlebar">
+      <span class="term-dots"><span class="term-dot red"></span><span class="term-dot yellow"></span><span class="term-dot green"></span></span>
+      <span class="term-window-title">${escapeHtml(td.windowTitle)}</span>
+      <span class="term-tab-indicator">${escapeHtml(td.tabIndicator)}</span>
+    </div>
+    <div class="term-body">
+      ${lines}${cursorLine}
+    </div>
+  </div>
+  ${td.caption ? `<div class="term-scene-caption">${escapeHtml(td.caption)}</div>` : ""}
+</div>`.trim();
+}
+
+/** oh-my-zsh-style prompt: segment triangle + arrow + cyan cwd. */
+function renderTermPrompt(cwd: string): string {
+  return `<span class="term-prompt"><span class="term-prompt-seg"></span><span class="term-arrow">➜</span></span> <span class="term-cwd">${escapeHtml(cwd)}</span> `;
+}
+
+function renderTermLineContent(line: TermLineObj): string {
+  if (line.spans) return line.spans.map(renderTermSpan).join("");
+  return escapeHtml(line.text ?? "");
+}
+
+function renderTermSpan(span: TermSpan): string {
+  if (typeof span === "string") return `<span class="term-span">${escapeHtml(span)}</span>`;
+  return `<span class="term-span role-${span.role}">${escapeHtml(span.text)}</span>`;
 }
 
 // ── HELPERS ────────────────────────────────────────────────────────────────

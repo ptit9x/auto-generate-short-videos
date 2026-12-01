@@ -110,12 +110,13 @@ The same pipeline also renders **long-form tutorials** at **1920×1080 (16:9)** 
 }
 ```
 
-`VIDEO_FORMAT=long` in `.env.local` works as a fallback when a script has no `format` field (the script field wins). Long scripts get relaxed text limits (hook headline ≤ 90 chars, callout ≤ 160, feature-list ≤ 6 bullets × 90 chars, …) and two extra templates:
+`VIDEO_FORMAT=long` in `.env.local` works as a fallback when a script has no `format` field (the script field wins). Long scripts get relaxed text limits (hook headline ≤ 90 chars, callout ≤ 160, feature-list ≤ 6 bullets × 90 chars, …) and three extra templates:
 
 | Template | Scene type | Purpose |
 |:---|:---|:---|
 | `chapter` | `chapter` | Full-screen section divider: big chapter number + title + subtitle |
 | `code-demo` | `body` | Code as a real VS Code window — filename tab, line numbers, Dark+ colours, `highlightLines` bands; type scales down so a full 30-line file fits one frame |
+| `terminal` | `body` | Shell session as Henry's real Mac terminal window — light macOS title bar (traffic-light dots, `windowTitle`, `tabIndicator`), pure-black body, oh-my-zsh prompt (segment arrow + cyan cwd); lines are structured (`cmd`/`out`/`blank`) with semantic span roles (`dir`, `file`, `info`, `success`, `warn`, `error`, `highlight`, `number`) coloured by the `--term-*` tokens in `styles.long.css` |
 
 ```jsonc
 { "id": "ch1", "type": "chapter", "voiceText": "Chương một…",
@@ -123,7 +124,15 @@ The same pipeline also renders **long-form tutorials** at **1920×1080 (16:9)** 
 { "id": "code-1", "type": "body", "voiceText": "Đây là bốn dòng useQuery…",
   "templateData": { "template": "code-demo", "filename": "Users.jsx",
     "code": ["const { data } = useQuery({", "  queryKey: ['users'],", "});"],
-    "highlightLines": [2], "caption": "queryKey là tên cache" } }
+    "highlightLines": [2], "caption": "queryKey là tên cache" } },
+{ "id": "term-1", "type": "body", "voiceText": "Chạy thử lệnh scrape trên terminal thật…",
+  "templateData": { "template": "terminal",
+    "lines": [
+      { "kind": "cmd", "cwd": "~", "text": "cd ~/workspace/firecrawl-chatbot-demo" },
+      { "kind": "cmd", "cwd": "firecrawl-chatbot-demo", "text": "python app/scrape_one.py developer.mozilla.org/…/Temporal" },
+      { "spans": [{ "text": "Markdown: " }, { "text": "65057", "role": "number" }, { "text": " chars" }] },
+      { "role": "success", "text": "Scrape xong — exit 0" }
+    ], "caption": "Số liệu thật từ bản chạy thật" } }
 ```
 
 **Brand tag:** the shell header tag is configurable — Shorts default to `IT NEWS`, long videos to **`CODE TIPS`** (chosen for the "Lập trình là cuộc sống" tutorials). Override with `BRAND_TAG` env or `"brandTag"` in script metadata. The long outro is text-only: hero line once, then a card holding only the Subscribe button.

@@ -41,7 +41,8 @@ window.__timelines["news-video"] = tl;
     tl.set(scene, { opacity: 1 }, start);
     tl.set(scene, { opacity: 0 }, start + dur);
 
-    if (layout === "code-demo" && scene.querySelector(".layout-code-demo--dense")) {
+    if ((layout === "code-demo" && scene.querySelector(".layout-code-demo--dense")) ||
+        (layout === "terminal" && scene.querySelector(".layout-terminal--dense"))) {
       denseCodeIntervals.push([start, start + dur]);
     }
 
@@ -61,6 +62,8 @@ window.__timelines["news-video"] = tl;
       animateChapter(scene, tl, start);
     } else if (layout === "code-demo") {
       animateCodeDemo(scene, tl, start);
+    } else if (layout === "terminal") {
+      animateTerminal(scene, tl, start);
     } else if (layout === "outro") {
       animateOutro(scene, tl, start, dur);
     }
@@ -270,6 +273,27 @@ window.__timelines["news-video"] = tl;
       tl.fromTo(line, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.25 }, start + 0.45 + i * 0.03);
     });
     const caption = scene.querySelector(".code-demo-caption");
+    if (caption) {
+      tl.fromTo(caption, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, start + 0.9);
+    }
+  }
+
+  // ── TERMINAL (long only) ──────────────────────────────────────────────
+  function animateTerminal(scene, tl, start) {
+    const title = scene.querySelector(".term-scene-title");
+    if (title) {
+      tl.fromTo(title, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, start + 0.1);
+    }
+    const win = scene.querySelector(".term-window");
+    if (win) {
+      tl.fromTo(win, { y: 50, scale: 0.97, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.5 }, start + 0.2);
+    }
+    // Lines land one after another like a live session being typed out.
+    const lines = scene.querySelectorAll(".term-line");
+    lines.forEach((line, i) => {
+      tl.fromTo(line, { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.25 }, start + 0.45 + i * 0.04);
+    });
+    const caption = scene.querySelector(".term-scene-caption");
     if (caption) {
       tl.fromTo(caption, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, start + 0.9);
     }

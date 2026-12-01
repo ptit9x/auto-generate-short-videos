@@ -60,6 +60,7 @@ export const TEMPLATE_TO_CATEGORY: Record<string, string[]> = {
   outro:          ["outro", "success"],                 // ending signature
   chapter:        ["transition", "cinematic"],          // long: section divider sweep
   "code-demo":    ["transition", "emphasis"],           // long: code window reveal
+  terminal:       ["transition", "emphasis"],           // long: terminal window reveal
 };
 
 /**
