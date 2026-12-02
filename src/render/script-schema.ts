@@ -215,10 +215,10 @@ const TerminalLine = z.object({
 /**
  * Terminal — a shell session rendered as Henry's own Mac terminal window:
  * light macOS title bar (traffic-light dots, session title, tab
- * indicator), pure-black body, oh-my-zsh-style prompt (segment arrow +
- * cyan cwd) and role-coloured output lines (dirs, files, info, success,
- * warnings, errors, highlighted entries, numbers). Lines are structured
- * data, never one flat string, so the colouring stays semantic.
+ * indicator); body/text styling is Sample 3 "Modern soft" (Henry's pick,
+ * 2026-12-02): #161b22 body, soft-green arrow + sage cwd, muted pastel
+ * role colours via the --term-* tokens in styles.long.css. Lines are
+ * structured data, never one flat string, so the colouring stays semantic.
  */
 const TerminalData = z.object({
   template: z.literal("terminal"),

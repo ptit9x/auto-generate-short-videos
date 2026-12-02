@@ -434,13 +434,16 @@ describe("composeHtml — terminal template (long only)", () => {
     expect(part).toContain('class="term-window-title">richard@coding-for-life:~/workspace<');
   });
 
-  it("terminal colours are centralized in --term-* tokens with a pure-black body", () => {
+  it("terminal colours are centralized in --term-* tokens (Sample 3 modern-soft)", () => {
     const css = readFileSync("src/render/templates/styles.long.css", "utf8");
     const block = css.slice(css.indexOf(".format-long .term-window {"), css.indexOf("/* Title bar"));
-    expect(block).toContain("--term-bg: #000000");
-    expect(block).toContain("--term-dir: #6ee7e7");
-    expect(block).toContain("--term-highlight-bg: #a98f00");
-    expect(block).toContain("--term-cursor: #c7c7c7");
+    expect(block).toContain("--term-bg: #161b22");
+    expect(block).toContain("--term-fg: #e6edf3");
+    expect(block).toContain("--term-dir: #8fae9e");
+    expect(block).toContain("--term-arrow: #82c98a");
+    expect(block).toContain("--term-success: #8fce9b");
+    expect(block).toContain("--term-highlight-bg: #8a7d2a");
+    expect(block).toContain("--term-cursor: #7ee787");
     // The forbidden legacy accents never come back anywhere in the file
     expect(css).not.toContain("#22d3ee");
     expect(css).not.toContain("#a855f7");

@@ -246,14 +246,18 @@ body.format-long { width: 1920px; height: 1080px; }
 }
 
 /* ── TERMINAL (long only) — Henry's Mac terminal window ──────
-   Replica of Henry's real terminal (screenshots 2026-12-01):
-   light macOS title bar, pure-black body, oh-my-zsh prompt.
+   Window chrome replicates Henry's real terminal (screenshots
+   2026-12-01): light macOS title bar, traffic lights, session
+   title. Body/text styling = Sample 3 "Hiện đại dịu mắt"
+   (Modern soft), picked by Henry 2026-12-02 as THE channel
+   terminal standard: #161b22 body, soft off-white text, muted
+   sage/pastel role colours, airy line-height, green cursor.
+   Values pixel-sampled from sample-3-modern-soft-final.png.
    ALL terminal colours live in the --term-* tokens on
-   .term-window below — restyling the terminal (e.g. adopting a
-   different prompt theme) is a token-only change; no selector
-   outside this block hard-codes a terminal colour. The cyan/blue
-   tokens are Henry's own prompt identity and stay INSIDE the
-   window; the scene around it keeps the channel palette. */
+   .term-window below — restyling the terminal is a token-only
+   change; no selector outside this block hard-codes a terminal
+   colour. Role colours stay INSIDE the window; the scene
+   around it keeps the channel palette. */
 .format-long .layout-terminal {
   position: absolute; inset: 0; z-index: 5;
   display: flex; flex-direction: column;
@@ -271,19 +275,20 @@ body.format-long { width: 1920px; height: 1080px; }
   margin-top: 24px; text-align: center; max-width: 1500px; line-height: 1.35;
 }
 .format-long .term-window {
-  --term-bg: #000000;            /* body — pure black, like the real terminal */
-  --term-fg: #e8e8e8;            /* typed command / primary text */
+  --term-bg: #161b22;            /* body — Sample 3 dark blue-gray */
+  --term-fg: #e6edf3;            /* typed command / primary text */
   --term-file: #c9d1d9;          /* regular files / plain output */
-  --term-dim: #8b949e;           /* info & login lines */
-  --term-dir: #6ee7e7;           /* directories + prompt path (bold) */
-  --term-accent: #95bffa;        /* numbers + prompt segment triangle */
-  --term-arrow: #8df77a;         /* prompt arrow */
-  --term-success: #7ee787;       /* success lines (channel accent) */
+  --term-dim: #8b98a5;           /* info & login lines, output labels */
+  --term-dir: #8fae9e;           /* directories + prompt path (muted sage, bold) */
+  --term-accent: #a7e8b0;        /* numbers (soft bright green) */
+  --term-arrow: #82c98a;         /* prompt arrow (soft green) */
+  --term-success: #8fce9b;       /* success lines (soft green) */
   --term-warn: #e3b341;          /* warnings */
-  --term-error: #f85149;         /* errors */
-  --term-highlight-bg: #a98f00;  /* highlighted entry (olive-yellow) */
+  --term-error: #e8877a;         /* errors (soft salmon) */
+  --term-highlight-bg: #8a7d2a;  /* highlighted entry (muted olive) */
   --term-highlight-fg: #000000;
-  --term-cursor: #c7c7c7;        /* block cursor */
+  --term-cursor: #7ee787;        /* block cursor (green accent) */
+  --term-border: #2d333b;        /* window border + title-bar divider */
   --term-bar-bg: linear-gradient(180deg, #ffffff 0%, #ececec 100%);
   --term-bar-fg: #595959;        /* title-bar text */
   --term-bar-dim: #8a8a8a;       /* tab indicator */
@@ -292,7 +297,7 @@ body.format-long { width: 1920px; height: 1080px; }
   --term-dot-green: #28c840;
   width: 100%; max-width: 1680px;
   background: var(--term-bg);
-  border: 1px solid #30363d; border-radius: 20px;
+  border: 1px solid var(--term-border); border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 4px 18px rgba(0, 0, 0, 0.5);
   font-family: 'JetBrains Mono', monospace;
@@ -303,6 +308,7 @@ body.format-long { width: 1920px; height: 1080px; }
   display: flex; align-items: center; gap: 20px;
   background: var(--term-bar-bg);
   padding: 13px 22px;
+  border-bottom: 1px solid var(--term-border);
 }
 .format-long .term-dots { display: flex; gap: 12px; flex-shrink: 0; }
 .format-long .term-dot {
@@ -322,20 +328,16 @@ body.format-long { width: 1920px; height: 1080px; }
   font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
   font-size: 24px; font-weight: 600; color: var(--term-bar-dim);
 }
-/* Body — black, roomy padding like the real thing */
-.format-long .term-body { padding: 26px 34px 32px; overflow: hidden; }
+/* Body — Sample 3: airy line-height, roomy padding */
+.format-long .term-body { padding: 30px 44px 36px; overflow: hidden; }
 .format-long .term-line {
-  font-size: 26px; line-height: 1.5; min-height: 1.5em;
+  font-size: 26px; line-height: 1.9; min-height: 1.9em;
   color: var(--term-file); white-space: pre; padding-right: 8px;
 }
 .format-long .term-line--cmd { color: var(--term-fg); }
-/* Prompt: blue segment triangle + green arrow + cyan cwd */
+/* Prompt: soft-green arrow + sage cwd (Sample 3 has no segment triangle) */
 .format-long .term-prompt { display: inline-flex; align-items: center; gap: 7px; }
-.format-long .term-prompt-seg {
-  width: 13px; height: 21px; flex-shrink: 0;
-  background: var(--term-accent);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
+.format-long .term-prompt-seg { display: none; }
 .format-long .term-arrow { color: var(--term-arrow); font-weight: 700; }
 .format-long .term-cwd { color: var(--term-dir); font-weight: 700; }
 .format-long .term-cursor {
@@ -355,9 +357,9 @@ body.format-long { width: 1920px; height: 1080px; }
   padding: 0 6px; border-radius: 2px;
 }
 /* Density tiers — shrink type so long sessions fit the stage */
-.format-long .term-window--medium .term-line { font-size: 23px; line-height: 1.45; }
-.format-long .term-window--dense .term-line { font-size: 19px; line-height: 1.3; min-height: 1.3em; }
-.format-long .term-window--dense .term-body { padding: 16px 28px 20px; }
+.format-long .term-window--medium .term-line { font-size: 23px; line-height: 1.7; min-height: 1.7em; }
+.format-long .term-window--dense .term-line { font-size: 19px; line-height: 1.4; min-height: 1.4em; }
+.format-long .term-window--dense .term-body { padding: 20px 36px 24px; }
 .format-long .term-window--dense .term-titlebar { padding: 9px 20px; }
 .format-long .term-window--dense .term-dot { width: 20px; height: 20px; }
 .format-long .term-window--dense .term-window-title { font-size: 24px; }
